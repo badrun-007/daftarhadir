@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Ringkasan kehadiran Muscab PC PERSIS Pangalengan"
+    >
+    <title>Rekap Kehadiran Muscab</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --green-950: #063b2f;
+        --green-900: #075844;
+        --green-700: #0a8a69;
+        --green-100: #e4f6ef;
+        --green-050: #f3fbf7;
+        --yellow: #f4c542;
+        --ink: #12231e;
+        --muted: #64756f;
+        --line: #d8e6df;
+        --surface: #fff;
+        --background: #f4faf7;
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 95% 0, rgba(10, 138, 105, 0.1), transparent 28%),
+          var(--background);
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .container {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        color: var(--green-950);
+        font-size: 1rem;
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .scan-link {
+        color: var(--green-900);
+        font-size: 0.9rem;
+        font-weight: 750;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+
+      main {
+        padding: 18px 0 42px;
+      }
+
+      .intro {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 28px 30px;
+        color: #fff;
+        background: linear-gradient(120deg, var(--green-950), var(--green-700));
+        border-radius: 24px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+      }
+
+      .intro p {
+        margin: 9px 0 0;
+        color: #dff5ec;
+        line-height: 1.5;
+      }
+
+      .updated {
+        margin: 0 !important;
+        color: #e6f4ee !important;
+        font-size: 0.82rem;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .stat {
+        padding: 17px 19px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 4px;
+        color: var(--green-950);
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 30px 0 13px;
+      }
+
+      h2 {
+        margin: 0;
+        color: var(--green-950);
+        font-size: 1.25rem;
+        letter-spacing: -0.025em;
+      }
+
+      .section-note {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+
+      .button {
+        min-height: 44px;
+        padding: 10px 15px;
+        color: var(--green-950);
+        background: var(--yellow);
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .button:disabled {
+        cursor: wait;
+        opacity: 0.6;
+      }
+
+      .pj-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .pj-item {
+        width: 100%;
+        padding: 14px 16px;
+        color: var(--ink);
+        text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        cursor: pointer;
+      }
+
+      .pj-item:hover,
+      .pj-item[aria-expanded="true"] {
+        background: var(--green-050);
+        border-color: #9dc8b9;
+      }
+
+      .pj-item:focus-visible,
+      .button:focus-visible,
+      .scan-link:focus-visible {
+        outline: 3px solid rgba(10, 138, 105, 0.35);
+        outline-offset: 2px;
+      }
+
+      .pj-item:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      .pj-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      .pj-count {
+        color: var(--green-900);
+        white-space: nowrap;
+      }
+
+      .progress {
+        height: 6px;
+        margin-top: 10px;
+        overflow: hidden;
+        background: var(--green-100);
+        border-radius: 99px;
+      }
+
+      .progress span {
+        display: block;
+        height: 100%;
+        background: var(--green-700);
+        border-radius: inherit;
+      }
+
+      .pj-hint {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .message,
+      .pin-panel,
+      .absent-panel {
+        margin-top: 14px;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      .message {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .pin-panel[hidden],
+      .absent-panel[hidden],
+      #lockButton[hidden] {
+        display: none;
+      }
+
+      .pin-panel p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--green-900);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      input {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      input:focus {
+        border-color: var(--green-700);
+        outline: 3px solid rgba(10, 138, 105, 0.14);
+      }
+
+      .pin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 12px;
+      }
+
+      .button-secondary {
+        color: var(--green-900);
+        background: var(--green-100);
+      }
+
+      .pin-message {
+        margin: 10px 0 0 !important;
+        color: #8e2632 !important;
+      }
+
+      .absent-panel h3 {
+        margin: 0 0 10px;
+        color: var(--green-950);
+        font-size: 1rem;
+      }
+
+      .absent-panel ul {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding-left: 20px;
+        font-size: 0.9rem;
+      }
+
+      footer {
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          width: min(100% - 22px, 560px);
+        }
+
+        .topbar {
+          min-height: 64px;
+        }
+
+        main {
+          padding-top: 8px;
+        }
+
+        .intro {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 10px;
+          padding: 23px 20px;
+          border-radius: 18px;
+        }
+
+        .updated {
+          text-align: left;
+        }
+
+        .stats {
+          gap: 8px;
+        }
+
+        .stat {
+          padding: 13px 11px;
+        }
+
+        .stat span {
+          font-size: 0.75rem;
+        }
+
+        .stat strong {
+          font-size: 1.6rem;
+        }
+
+        .section-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .pj-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar container">
+      <a class="brand" href="/">Daftar Hadir Muscab</a>
+      <a class="scan-link" href="/">Buka scanner</a>
+    </header>
+
+    <main class="container">
+      <section class="intro" aria-labelledby="pageTitle">
+        <div>
+          <h1 id="pageTitle">Rekap Kehadiran</h1>
+          <p>Muscab PC PERSIS Pangalengan</p>
+        </div>
+        <p id="updated" class="updated" aria-live="polite">
+          Memuat ringkasan...
+        </p>
+      </section>
+
+      <section class="stats" aria-label="Ringkasan peserta">
+        <div class="stat">
+          <span>Sudah hadir</span>
+          <strong id="presentCount">—</strong>
+        </div>
+        <div class="stat">
+          <span>Belum hadir</span>
+          <strong id="absentCount">—</strong>
+        </div>
+        <div class="stat">
+          <span>Total peserta</span>
+          <strong id="totalCount">—</strong>
+        </div>
+      </section>
+
+      <section aria-labelledby="pjHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="pjHeading">Kehadiran per PJ</h2>
+            <p class="section-note">
+              Rekap diperbarui otomatis tiap 30 detik. Nama peserta yang belum hadir memerlukan PIN panitia.
+            </p>
+          </div>
+          <div class="pin-actions">
+            <button id="refreshButton" class="button" type="button">
+              Perbarui
+            </button>
+            <button
+              id="lockButton"
+              class="button button-secondary"
+              type="button"
+              hidden
+            >
+              Kunci daftar nama
+            </button>
+          </div>
+        </div>
+
+        <div id="pjList" class="pj-grid">
+          <p class="message">Memuat rekap PJ...</p>
+        </div>
+
+        <form id="pinForm" class="pin-panel" hidden>
+          <p id="pinPrompt">
+            Daftar peserta yang belum hadir hanya dapat dilihat panitia.
+          </p>
+          <label for="pinInput">PIN / kata sandi panitia</label>
+          <input
+            id="pinInput"
+            type="password"
+            minlength="12"
+            autocomplete="current-password"
+            required
+          >
+          <div class="pin-actions">
+            <button class="button" type="submit">
+              Verifikasi &amp; lihat daftar
+            </button>
+            <button
+              id="cancelPin"
+              class="button button-secondary"
+              type="button"
+            >
+              Batal
+            </button>
+          </div>
+          <p id="pinMessage" class="pin-message" role="status"></p>
+        </form>
+
+        <section id="absentDetails" class="absent-panel" aria-live="polite" hidden></section>
+      </section>
+
+      <footer>Panitia Muscab.</footer>
+    </main>
+
+    <script>
+      const API_URL =
+        'https://script.google.com/macros/s/AKfycbxQw-EQ0yEj0-k8P1TnIA0HkfYHQ4qyIAcaUuzdkd2NyTpe1iK7fibpv5UDfyPAD1bVZg/exec';
+
+      let dashboardRequestPending = false;
+      let detailsRequestSequence = 0;
+      let selectedUtusan = '';
+      let dashboardPin = '';
+      let lockTimer = 0;
+
+      const getElement = id => document.getElementById(id);
+
+      function jsonpRequest(params) {
+        return new Promise((resolve, reject) => {
+          const callbackName =
+            `dashboardCallback_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+          const script = document.createElement('script');
+          const query = new URLSearchParams({
+            ...params,
+            callback: callbackName
+          });
+          let finished = false;
+
+          const timeout = window.setTimeout(() => {
+            finish();
+            reject(new Error('Request dashboard timeout.'));
+          }, 15000);
+
+          function finish() {
+            if (finished) {
+              return;
+            }
+
+            finished = true;
+            window.clearTimeout(timeout);
+            delete window[callbackName];
+            script.remove();
+          }
+
+          window[callbackName] = result => {
+            finish();
+            resolve(result);
+          };
+
+          script.onerror = () => {
+            finish();
+            reject(new Error('Gagal menghubungi Apps Script.'));
+          };
+
+          script.src = `${API_URL}?${query.toString()}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      function renderSummary(data) {
+        const present = Number(data.present);
+        const total = Number(data.total);
+        const absent = Number(data.absent);
+
+        if (
+          ![present, total, absent].every(
+            value => Number.isSafeInteger(value) && value >= 0
+          ) ||
+          present > total ||
+          absent !== total - present ||
+          !Array.isArray(data.byUtusan)
+        ) {
+          throw new Error('Format ringkasan Apps Script tidak valid.');
+        }
+
+        getElement('presentCount').textContent = String(present);
+        getElement('absentCount').textContent = String(absent);
+        getElement('totalCount').textContent = String(total);
+        getElement('updated').textContent =
+          `Diperbarui ${new Date().toLocaleTimeString('id-ID')}`;
+
+        const list = getElement('pjList');
+        list.replaceChildren();
+
+        if (!data.byUtusan.length) {
+          const empty = document.createElement('p');
+          empty.className = 'message';
+          empty.textContent = 'Belum ada data PJ di sheet Data.';
+          list.appendChild(empty);
+          return;
+        }
+
+        data.byUtusan.forEach(row => {
+          const utusan = String(row.utusan || '').trim();
+          const rowTotal = Number(row.total);
+          const rowPresent = Number(row.present);
+          const rowAbsent = Number(row.absent);
+
+          if (
+            ![rowTotal, rowPresent, rowAbsent].every(
+              value => Number.isSafeInteger(value) && value >= 0
+            ) ||
+            rowPresent > rowTotal ||
+            rowAbsent !== rowTotal - rowPresent
+          ) {
+            throw new Error('Format rekap PJ dari Apps Script tidak valid.');
+          }
+
+          const percent = rowTotal
+            ? Math.min(100, (rowPresent / rowTotal) * 100)
+            : 0;
+          const button = document.createElement('button');
+          const line = document.createElement('span');
+          const name = document.createElement('span');
+          const count = document.createElement('span');
+          const progress = document.createElement('span');
+          const fill = document.createElement('span');
+          const hint = document.createElement('span');
+
+          button.type = 'button';
+          button.className = 'pj-item';
+          button.disabled = !utusan;
+          button.setAttribute('aria-expanded', 'false');
+          line.className = 'pj-line';
+          name.textContent = utusan || 'PJ belum ditentukan';
+          count.className = 'pj-count';
+          count.textContent = `${rowPresent}/${rowTotal} hadir`;
+          progress.className = 'progress';
+          progress.setAttribute('aria-hidden', 'true');
+          fill.style.width = `${percent}%`;
+          progress.appendChild(fill);
+          hint.className = 'pj-hint';
+          hint.textContent = `${rowAbsent} belum hadir · klik untuk melihat daftar`;
+          line.append(name, count);
+          button.append(line, progress, hint);
+          button.addEventListener('click', () => handlePjClick(utusan, button));
+          list.appendChild(button);
+        });
+      }
+
+      async function loadSummary() {
+        if (dashboardRequestPending || document.hidden) {
+          return;
+        }
+
+        dashboardRequestPending = true;
+        const refreshButton = getElement('refreshButton');
+        refreshButton.disabled = true;
+
+        try {
+          const result = await jsonpRequest({ action: 'getDashboardSummary' });
+
+          if (!result || !result.ok) {
+            throw new Error(result?.message || 'Gagal mengambil rekap.');
+          }
+
+          if (!result.data) {
+            throw new Error(
+              'Endpoint dashboard belum ditambahkan ke Apps Script.'
+            );
+          }
+
+          renderSummary(result.data);
+        } catch (error) {
+          getElement('updated').textContent =
+            `Gagal memuat rekap: ${error.message || error}`;
+        } finally {
+          dashboardRequestPending = false;
+          refreshButton.disabled = false;
+        }
+      }
+
+      function handlePjClick(utusan, button) {
+        const details = getElement('absentDetails');
+
+        if (details.dataset.utusan === utusan && !details.hidden) {
+          detailsRequestSequence++;
+          details.hidden = true;
+          details.replaceChildren();
+          delete details.dataset.utusan;
+          button.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        selectedUtusan = utusan;
+        getElement('pinPrompt').textContent =
+          `Masukkan PIN panitia untuk melihat peserta yang belum hadir dari ${utusan}.`;
+
+        if (!dashboardPin) {
+          getElement('pinForm').hidden = false;
+          getElement('pinMessage').textContent = '';
+          getElement('pinInput').focus();
+          return;
+        }
+
+        loadAbsentees(utusan);
+      }
+
+      async function loadAbsentees(utusan) {
+        const requestSequence = ++detailsRequestSequence;
+        const details = getElement('absentDetails');
+        details.hidden = false;
+        details.dataset.utusan = utusan;
+        details.textContent = 'Memuat daftar peserta...';
+
+        document.querySelectorAll('.pj-item').forEach(button => {
+          const buttonName = button.querySelector('.pj-line span')?.textContent;
+          button.setAttribute('aria-expanded', String(buttonName === utusan));
+        });
+
+        try {
+          const result = await jsonpRequest({
+            action: 'getAbsentByUtusan',
+            utusan,
+            dashboard_pin: dashboardPin
+          });
+
+          if (requestSequence !== detailsRequestSequence) {
+            return;
+          }
+
+          if (
+            !result ||
+            !result.ok ||
+            !result.data ||
+            !Array.isArray(result.data.absentees)
+          ) {
+            throw new Error(result?.message || 'PIN tidak valid.');
+          }
+
+          getElement('pinForm').hidden = true;
+          getElement('pinInput').value = '';
+          getElement('pinMessage').textContent = '';
+          getElement('lockButton').hidden = false;
+          window.clearTimeout(lockTimer);
+          lockTimer = window.setTimeout(lockNames, 10 * 60 * 1000);
+
+          const heading = document.createElement('h3');
+          heading.textContent =
+            `Belum hadir — ${utusan} (${result.data.absentees.length})`;
+          details.replaceChildren(heading);
+
+          if (!result.data.absentees.length) {
+            const message = document.createElement('p');
+            message.textContent = 'Semua peserta PJ ini sudah hadir.';
+            details.appendChild(message);
+            return;
+          }
+
+          const list = document.createElement('ul');
+          result.data.absentees.forEach(person => {
+            const item = document.createElement('li');
+            item.textContent = String(person.nama || 'Tanpa nama');
+            list.appendChild(item);
+          });
+          details.appendChild(list);
+        } catch (error) {
+          if (requestSequence !== detailsRequestSequence) {
+            return;
+          }
+
+          dashboardPin = '';
+          window.clearTimeout(lockTimer);
+          details.hidden = true;
+          details.replaceChildren();
+          getElement('lockButton').hidden = true;
+          getElement('pinForm').hidden = false;
+          getElement('pinInput').value = '';
+          getElement('pinMessage').textContent =
+            error.message || 'Tidak dapat memuat daftar peserta.';
+          getElement('pinInput').focus();
+        }
+      }
+
+      function lockNames() {
+        detailsRequestSequence++;
+        dashboardPin = '';
+        selectedUtusan = '';
+        window.clearTimeout(lockTimer);
+
+        const details = getElement('absentDetails');
+        details.hidden = true;
+        details.replaceChildren();
+        delete details.dataset.utusan;
+        getElement('pinForm').hidden = true;
+        getElement('pinInput').value = '';
+        getElement('lockButton').hidden = true;
+        document
+          .querySelectorAll('.pj-item')
+          .forEach(button => button.setAttribute('aria-expanded', 'false'));
+      }
+
+      getElement('refreshButton').addEventListener('click', loadSummary);
+      getElement('lockButton').addEventListener('click', lockNames);
+      getElement('cancelPin').addEventListener('click', () => {
+        selectedUtusan = '';
+        getElement('pinInput').value = '';
+        getElement('pinForm').hidden = true;
+        getElement('pinMessage').textContent = '';
+      });
+
+      getElement('pinForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const enteredPin = getElement('pinInput').value.trim();
+
+        if (!enteredPin || !selectedUtusan) {
+          return;
+        }
+
+        dashboardPin = enteredPin;
+        loadAbsentees(selectedUtusan);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          loadSummary();
+        }
+      });
+
+      loadSummary();
+      window.setInterval(loadSummary, 30000);
+    </script>
+  </body>
+</html>

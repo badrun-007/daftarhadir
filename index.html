@@ -1235,10 +1235,16 @@ input[readonly] {
         await scanner.start(
           cameraId,
           {
-            fps: 10,
-            qrbox: {
-              width: 260,
-              height: 260
+            fps: 15,
+            qrbox: (viewfinderWidth, viewfinderHeight) => {
+              const scanArea = Math.floor(
+                Math.min(viewfinderWidth, viewfinderHeight) * 0.85
+              );
+
+              return {
+                width: scanArea,
+                height: scanArea
+              };
             }
           },
           onScanSuccess,
