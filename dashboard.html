@@ -111,7 +111,7 @@
 
       .stats {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 14px;
         margin-top: 18px;
       }
@@ -224,6 +224,8 @@
       }
 
       .progress {
+        display: block;
+        width: 100%;
         height: 6px;
         margin-top: 10px;
         overflow: hidden;
@@ -239,14 +241,22 @@
       }
 
       .pj-hint {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         margin-top: 8px;
         color: var(--muted);
         font-size: 0.78rem;
       }
 
+      .pj-percentage {
+        color: var(--green-900);
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
       .message,
-      .pin-panel,
       .absent-panel {
         margin-top: 14px;
         padding: 16px;
@@ -260,56 +270,14 @@
         font-size: 0.9rem;
       }
 
-      .pin-panel[hidden],
-      .absent-panel[hidden],
-      #lockButton[hidden] {
+      .absent-panel[hidden] {
         display: none;
       }
 
-      .pin-panel p {
-        margin: 0 0 12px;
-        color: var(--muted);
-        font-size: 0.88rem;
-        line-height: 1.5;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 7px;
-        color: var(--green-900);
-        font-size: 0.8rem;
-        font-weight: 800;
-      }
-
-      input {
-        width: 100%;
-        min-height: 46px;
-        padding: 10px 12px;
-        color: var(--ink);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-      }
-
-      input:focus {
-        border-color: var(--green-700);
-        outline: 3px solid rgba(10, 138, 105, 0.14);
-      }
-
-      .pin-actions {
+      .section-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 9px;
-        margin-top: 12px;
-      }
-
-      .button-secondary {
-        color: var(--green-900);
-        background: var(--green-100);
-      }
-
-      .pin-message {
-        margin: 10px 0 0 !important;
-        color: #8e2632 !important;
       }
 
       .absent-panel h3 {
@@ -359,6 +327,7 @@
         }
 
         .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 8px;
         }
 
@@ -412,6 +381,10 @@
           <strong id="absentCount">—</strong>
         </div>
         <div class="stat">
+          <span>Persentase hadir</span>
+          <strong id="attendancePercent">—</strong>
+        </div>
+        <div class="stat">
           <span>Total peserta</span>
           <strong id="totalCount">—</strong>
         </div>
@@ -422,20 +395,12 @@
           <div>
             <h2 id="pjHeading">Kehadiran per PJ</h2>
             <p class="section-note">
-              Rekap diperbarui otomatis tiap 30 detik. Nama peserta yang belum hadir memerlukan PIN panitia.
+              Rekap diperbarui otomatis tiap 30 detik. Klik PJ untuk melihat nama yang belum hadir.
             </p>
           </div>
-          <div class="pin-actions">
+          <div class="section-actions">
             <button id="refreshButton" class="button" type="button">
               Perbarui
-            </button>
-            <button
-              id="lockButton"
-              class="button button-secondary"
-              type="button"
-              hidden
-            >
-              Kunci daftar nama
             </button>
           </div>
         </div>
@@ -443,33 +408,6 @@
         <div id="pjList" class="pj-grid">
           <p class="message">Memuat rekap PJ...</p>
         </div>
-
-        <form id="pinForm" class="pin-panel" hidden>
-          <p id="pinPrompt">
-            Daftar peserta yang belum hadir hanya dapat dilihat panitia.
-          </p>
-          <label for="pinInput">PIN / kata sandi panitia</label>
-          <input
-            id="pinInput"
-            type="password"
-            minlength="12"
-            autocomplete="current-password"
-            required
-          >
-          <div class="pin-actions">
-            <button class="button" type="submit">
-              Verifikasi &amp; lihat daftar
-            </button>
-            <button
-              id="cancelPin"
-              class="button button-secondary"
-              type="button"
-            >
-              Batal
-            </button>
-          </div>
-          <p id="pinMessage" class="pin-message" role="status"></p>
-        </form>
 
         <section id="absentDetails" class="absent-panel" aria-live="polite" hidden></section>
       </section>
@@ -483,9 +421,6 @@
 
       let dashboardRequestPending = false;
       let detailsRequestSequence = 0;
-      let selectedUtusan = '';
-      let dashboardPin = '';
-      let lockTimer = 0;
 
       const getElement = id => document.getElementById(id);
 
@@ -549,6 +484,8 @@
 
         getElement('presentCount').textContent = String(present);
         getElement('absentCount').textContent = String(absent);
+        getElement('attendancePercent').textContent =
+          `${total ? Math.round((present / total) * 100) : 0}%`;
         getElement('totalCount').textContent = String(total);
         getElement('updated').textContent =
           `Diperbarui ${new Date().toLocaleTimeString('id-ID')}`;
@@ -590,21 +527,34 @@
           const progress = document.createElement('span');
           const fill = document.createElement('span');
           const hint = document.createElement('span');
+          const absent = document.createElement('span');
+          const percentage = document.createElement('span');
 
           button.type = 'button';
           button.className = 'pj-item';
           button.disabled = !utusan;
           button.setAttribute('aria-expanded', 'false');
+          button.setAttribute(
+            'aria-label',
+            `${utusan}: ${rowPresent} dari ${rowTotal} hadir, ${rowAbsent} belum hadir, ${Math.round(percent)} persen hadir. Klik untuk melihat daftar nama yang belum hadir.`
+          );
           line.className = 'pj-line';
           name.textContent = utusan || 'PJ belum ditentukan';
           count.className = 'pj-count';
           count.textContent = `${rowPresent}/${rowTotal} hadir`;
           progress.className = 'progress';
-          progress.setAttribute('aria-hidden', 'true');
+          progress.setAttribute('role', 'progressbar');
+          progress.setAttribute('aria-label', `Kehadiran ${utusan}`);
+          progress.setAttribute('aria-valuemin', '0');
+          progress.setAttribute('aria-valuemax', '100');
+          progress.setAttribute('aria-valuenow', String(Math.round(percent)));
           fill.style.width = `${percent}%`;
           progress.appendChild(fill);
           hint.className = 'pj-hint';
-          hint.textContent = `${rowAbsent} belum hadir · klik untuk melihat daftar`;
+          absent.textContent = `${rowAbsent} belum hadir`;
+          percentage.className = 'pj-percentage';
+          percentage.textContent = `${Math.round(percent)}% hadir`;
+          hint.append(absent, percentage);
           line.append(name, count);
           button.append(line, progress, hint);
           button.addEventListener('click', () => handlePjClick(utusan, button));
@@ -656,17 +606,6 @@
           return;
         }
 
-        selectedUtusan = utusan;
-        getElement('pinPrompt').textContent =
-          `Masukkan PIN panitia untuk melihat peserta yang belum hadir dari ${utusan}.`;
-
-        if (!dashboardPin) {
-          getElement('pinForm').hidden = false;
-          getElement('pinMessage').textContent = '';
-          getElement('pinInput').focus();
-          return;
-        }
-
         loadAbsentees(utusan);
       }
 
@@ -685,8 +624,7 @@
         try {
           const result = await jsonpRequest({
             action: 'getAbsentByUtusan',
-            utusan,
-            dashboard_pin: dashboardPin
+            utusan
           });
 
           if (requestSequence !== detailsRequestSequence) {
@@ -699,15 +637,10 @@
             !result.data ||
             !Array.isArray(result.data.absentees)
           ) {
-            throw new Error(result?.message || 'PIN tidak valid.');
+            throw new Error(
+              result?.message || 'Tidak dapat memuat daftar peserta.'
+            );
           }
-
-          getElement('pinForm').hidden = true;
-          getElement('pinInput').value = '';
-          getElement('pinMessage').textContent = '';
-          getElement('lockButton').hidden = false;
-          window.clearTimeout(lockTimer);
-          lockTimer = window.setTimeout(lockNames, 10 * 60 * 1000);
 
           const heading = document.createElement('h3');
           heading.textContent =
@@ -733,57 +666,12 @@
             return;
           }
 
-          dashboardPin = '';
-          window.clearTimeout(lockTimer);
-          details.hidden = true;
-          details.replaceChildren();
-          getElement('lockButton').hidden = true;
-          getElement('pinForm').hidden = false;
-          getElement('pinInput').value = '';
-          getElement('pinMessage').textContent =
-            error.message || 'Tidak dapat memuat daftar peserta.';
-          getElement('pinInput').focus();
+          details.textContent =
+            `Gagal memuat daftar peserta: ${error.message || error}`;
         }
-      }
-
-      function lockNames() {
-        detailsRequestSequence++;
-        dashboardPin = '';
-        selectedUtusan = '';
-        window.clearTimeout(lockTimer);
-
-        const details = getElement('absentDetails');
-        details.hidden = true;
-        details.replaceChildren();
-        delete details.dataset.utusan;
-        getElement('pinForm').hidden = true;
-        getElement('pinInput').value = '';
-        getElement('lockButton').hidden = true;
-        document
-          .querySelectorAll('.pj-item')
-          .forEach(button => button.setAttribute('aria-expanded', 'false'));
       }
 
       getElement('refreshButton').addEventListener('click', loadSummary);
-      getElement('lockButton').addEventListener('click', lockNames);
-      getElement('cancelPin').addEventListener('click', () => {
-        selectedUtusan = '';
-        getElement('pinInput').value = '';
-        getElement('pinForm').hidden = true;
-        getElement('pinMessage').textContent = '';
-      });
-
-      getElement('pinForm').addEventListener('submit', event => {
-        event.preventDefault();
-        const enteredPin = getElement('pinInput').value.trim();
-
-        if (!enteredPin || !selectedUtusan) {
-          return;
-        }
-
-        dashboardPin = enteredPin;
-        loadAbsentees(selectedUtusan);
-      });
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {

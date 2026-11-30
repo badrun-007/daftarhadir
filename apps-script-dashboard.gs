@@ -7,24 +7,7 @@ function getDashboardSummary() {
   };
 }
 
-function getAbsentByUtusan(utusan, dashboardPin) {
-  const configuredPin =
-    PropertiesService.getScriptProperties().getProperty('DASHBOARD_PIN') || '';
-
-  if (configuredPin.length < 12) {
-    return {
-      ok: false,
-      message: 'Atur Script Property DASHBOARD_PIN minimal 12 karakter.'
-    };
-  }
-
-  if (String(dashboardPin || '') !== configuredPin) {
-    return {
-      ok: false,
-      message: 'PIN panitia salah.'
-    };
-  }
-
+function getAbsentByUtusan(utusan) {
   const requestedUtusan = String(utusan || '').trim();
 
   if (!requestedUtusan) {
